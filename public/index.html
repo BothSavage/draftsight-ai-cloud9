@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DraftSight AI — Fearless Draft Tactical Workbench | Cloud9 × JetBrains</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- TOP BROADCAST HEADER -->
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">DS</div>
+        <div>
+          <div class="brand-title">DRAFTSIGHT <span class="accent">AI</span></div>
+          <div class="brand-sub">FEARLESS DRAFT WORKBENCH · CLOUD9 × JETBRAINS</div>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <span id="dataModeBadge" class="status-pill">PRO META ENGINE</span>
+
+        <select id="presetSelect" class="control-select" title="Load Bo5 Scenario">
+          <option value="">Loading scenarios...</option>
+        </select>
+
+        <button id="btnCustomSeries" class="btn btn-ghost" title="Start custom Bo5">New Bo5</button>
+        <button id="btnUndo" class="btn btn-ghost" title="Undo last pick/ban">↶ Undo</button>
+        <button id="btnAutoStep" class="btn btn-cyan" title="Execute top AI recommendation">⚡ AI Step</button>
+        <button id="btnSimDraft" class="btn btn-gold" title="Auto-complete remaining draft turns">▶ Sim Draft</button>
+      </div>
+    </header>
+
+    <!-- SCOREBOARD & WIN PROBABILITY STRIP -->
+    <section class="broadcast-strip">
+      <div class="scoreboard">
+        <div class="team-score blue">
+          <span id="blueTag" class="team-tag">C9</span>
+          <span id="blueName" class="team-name">Cloud9</span>
+          <div id="bluePips" class="bo5-pips"></div>
+        </div>
+
+        <div class="series-center">
+          <div id="gameIndicator" class="game-badge">GAME 4 OF 5 · BO5 FEARLESS</div>
+          <div id="fearlessCounter" class="fearless-counter">30 / 50 CHAMPIONS LOCKED</div>
+        </div>
+
+        <div class="team-score red">
+          <div id="redPips" class="bo5-pips"></div>
+          <span id="redName" class="team-name">FlyQuest</span>
+          <span id="redTag" class="team-tag">FLY</span>
+        </div>
+      </div>
+
+      <!-- WIN PROBABILITY BAR -->
+      <div class="winprob-wrapper">
+        <div class="winprob-labels">
+          <span class="blue-text"><strong id="blueWinProb">50.0%</strong> BLUE WIN PROB</span>
+          <div id="factorPills" class="factor-pills"></div>
+          <span class="red-text">RED WIN PROB <strong id="redWinProb">50.0%</strong></span>
+        </div>
+        <div class="winprob-track">
+          <div id="winprobBlueFill" class="winprob-blue" style="width: 50%"></div>
+          <div class="winprob-midline"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- MAIN 3-COLUMN DRAFT ARENA -->
+    <main class="draft-arena">
+      <!-- BLUE SIDE PANEL -->
+      <aside class="side-panel blue-panel">
+        <div class="side-header">
+          <span class="side-dot blue"></span>
+          <span>BLUE SIDE</span>
+          <span id="blueArchetypeChip" class="archetype-chip">Unformed</span>
+        </div>
+        <div class="ban-label">BANS</div>
+        <div id="blueBans" class="ban-row"></div>
+        <div class="pick-label">PICKS</div>
+        <div id="bluePicks" class="pick-list"></div>
+      </aside>
+
+      <!-- CENTER TACTICAL STAGE -->
+      <section class="center-stage">
+        <!-- ACTIVE TURN / GAME COMPLETE BANNER -->
+        <div id="turnBanner" class="turn-banner">
+          <div class="turn-main">
+            <span id="turnPhaseTag" class="phase-tag">PHASE 1 BAN</span>
+            <h2 id="turnTitle">Blue Ban 1 — Select Champion</h2>
+          </div>
+          <div id="gameCompleteActions" class="complete-actions hidden">
+            <label class="swap-toggle">
+              <input type="checkbox" id="chkSwapSides" />
+              Swap Sides Next Game
+            </label>
+            <button id="btnBlueWin" class="btn btn-blue">Award Blue Win → Next Game</button>
+            <button id="btnRedWin" class="btn btn-red">Award Red Win → Next Game</button>
+          </div>
+        </div>
+
+        <!-- TOP-3 AI RECOMMENDATIONS -->
+        <div class="panel-card recs-card">
+          <div class="card-header">
+            <span class="card-title">⚡ AI COACHING RECOMMENDATIONS</span>
+            <span id="recContextHint" class="card-subtitle">Top 3 optimal actions for active turn</span>
+          </div>
+          <div id="recsGrid" class="recs-grid"></div>
+        </div>
+
+        <!-- CHAMPION POOL SELECTOR -->
+        <div class="panel-card pool-card">
+          <div class="pool-toolbar">
+            <div id="roleFilters" class="role-filters">
+              <button class="role-btn active" data-role="ALL">ALL</button>
+              <button class="role-btn" data-role="TOP">TOP</button>
+              <button class="role-btn" data-role="JUNGLE">JUNGLE</button>
+              <button class="role-btn" data-role="MID">MID</button>
+              <button class="role-btn" data-role="ADC">ADC</button>
+              <button class="role-btn" data-role="SUPPORT">SUPPORT</button>
+            </div>
+            <div class="pool-search-wrap">
+              <input id="champSearch" type="text" class="search-input" placeholder="Search champion..." />
+              <label class="hide-locked-toggle">
+                <input id="chkHideLocked" type="checkbox" />
+                Hide Locked
+              </label>
+            </div>
+          </div>
+          <div id="championGrid" class="champion-grid"></div>
+        </div>
+      </section>
+
+      <!-- RED SIDE PANEL -->
+      <aside class="side-panel red-panel">
+        <div class="side-header">
+          <span id="redArchetypeChip" class="archetype-chip">Unformed</span>
+          <span>RED SIDE</span>
+          <span class="side-dot red"></span>
+        </div>
+        <div class="ban-label">BANS</div>
+        <div id="redBans" class="ban-row"></div>
+        <div class="pick-label">PICKS</div>
+        <div id="redPicks" class="pick-list"></div>
+      </aside>
+    </main>
+
+    <!-- BOTTOM ANALYTICS & SCOUTING DECK -->
+    <section class="analytics-deck">
+      <div class="deck-tabs">
+        <button class="deck-tab active" data-tab="radar">Composition Radar &amp; Synergy</button>
+        <button class="deck-tab" data-tab="scouting">Opponent Macro Scouting &amp; Pool Depth</button>
+        <button class="deck-tab" data-tab="fearless">Bo5 Fearless Lockout Matrix</button>
+      </div>
+
+      <!-- TAB 1: COMP RADAR & SYNERGY -->
+      <div id="tab-radar" class="deck-pane active">
+        <div class="radar-layout">
+          <div id="blueCompCard" class="comp-detail-card blue-border"></div>
+          <div class="radar-center">
+            <div class="radar-title">6-AXIS COMPOSITION PROFILE</div>
+            <div id="radarSvgHost" class="radar-svg-host"></div>
+            <div class="radar-legend">
+              <span><i class="legend-swatch blue"></i> Blue Side</span>
+              <span><i class="legend-swatch red"></i> Red Side</span>
+            </div>
+          </div>
+          <div id="redCompCard" class="comp-detail-card red-border"></div>
+        </div>
+      </div>
+
+      <!-- TAB 2: OPPONENT MACRO SCOUTING -->
+      <div id="tab-scouting" class="deck-pane">
+        <div class="scouting-header-bar">
+          <div class="scouting-toggle">
+            <button id="scoutRedBtn" class="btn btn-sm btn-red active-scout">Scout Red Side (Opponent)</button>
+            <button id="scoutBlueBtn" class="btn btn-sm btn-blue">Scout Blue Side</button>
+          </div>
+          <div id="scoutReadinessSummary" class="readiness-summary"></div>
+        </div>
+        <div id="scoutingBody" class="scouting-grid"></div>
+      </div>
+
+      <!-- TAB 3: FEARLESS LOCKOUT MATRIX -->
+      <div id="tab-fearless" class="deck-pane">
+        <div id="roleScarcityBar" class="scarcity-bar"></div>
+        <div id="fearlessTimeline" class="fearless-timeline"></div>
+      </div>
+    </section>
+
+    <!-- TOAST / ERROR BANNER -->
+    <div id="toast" class="toast hidden"></div>
+
+    <!-- CUSTOM BO5 MODAL -->
+    <div id="customModal" class="modal-backdrop hidden">
+      <div class="modal-box">
+        <h3>Start New Bo5 Fearless Draft Series</h3>
+        <div class="modal-field">
+          <label for="modalBlueTeam">Blue Side Team</label>
+          <select id="modalBlueTeam" class="control-select"></select>
+        </div>
+        <div class="modal-field">
+          <label for="modalRedTeam">Red Side Team</label>
+          <select id="modalRedTeam" class="control-select"></select>
+        </div>
+        <div class="modal-actions">
+          <button id="btnCancelModal" class="btn btn-ghost">Cancel</button>
+          <button id="btnStartCustom" class="btn btn-cyan">Launch Bo5 Series</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

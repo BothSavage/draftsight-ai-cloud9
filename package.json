@@ -1,0 +1,24 @@
+{
+  "name": "draftsight-ai",
+  "version": "1.0.0",
+  "description": "DraftSight AI — Pro-tier League of Legends Fearless Draft tactical simulator & macro scouting workbench for Cloud9 × JetBrains Hackathon 2026",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "league-of-legends",
+    "esports",
+    "fearless-draft",
+    "cloud9",
+    "jetbrains",
+    "grid-esports",
+    "coaching-analytics"
+  ],
+  "license": "MIT"
+}
