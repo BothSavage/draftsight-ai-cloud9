@@ -67,8 +67,16 @@ async function init() {
 
   bindEvents();
 
-  // Load default demo series
-  const series = await api(`/api/series/${meta.defaultSeriesId}`);
+  // Create an isolated fresh session so concurrent judges never collide on shared draft state
+  let series;
+  try {
+    series = await api('/api/series', {
+      method: 'POST',
+      body: JSON.stringify({ presetId: 'g4-c9-fly-finals' })
+    });
+  } catch {
+    series = await api(`/api/series/${meta.defaultSeriesId}`);
+  }
   state.series = series;
   renderAll();
 }

@@ -47,11 +47,20 @@ export function loadEnvFile(envPath = path.join(__dirname, '.env')) {
   }
 }
 
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type'
+};
+
+const MAX_SERIES_STORE = 200;
+
 function sendJson(res, statusCode, payload) {
   const body = JSON.stringify(payload);
   res.writeHead(statusCode, {
     'Content-Type': 'application/json; charset=utf-8',
-    'Cache-Control': 'no-store'
+    'Cache-Control': 'no-store',
+    ...CORS_HEADERS
   });
   res.end(body);
 }
@@ -111,6 +120,12 @@ export function createAppServer(options = {}) {
       const pathname = url.pathname;
       const method = req.method;
 
+      if (method === 'OPTIONS') {
+        res.writeHead(204, CORS_HEADERS);
+        res.end();
+        return;
+      }
+
       // ==================== API ROUTES ====================
       if (pathname === '/api/health' && method === 'GET') {
         return sendJson(res, 200, {
@@ -162,6 +177,14 @@ export function createAppServer(options = {}) {
           redTeamId: body.redTeamId || 'fly',
           presetId: body.presetId || undefined
         });
+        if (seriesStore.size >= MAX_SERIES_STORE) {
+          for (const key of seriesStore.keys()) {
+            if (key !== defaultSeries.seriesId) {
+              seriesStore.delete(key);
+              break;
+            }
+          }
+        }
         seriesStore.set(engine.seriesId, engine);
         return sendJson(res, 201, engine.getFullState());
       }
